@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizador 9vs9</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* Estilos del Campo de Juego */
+    .pitch {
+      background: #6b7280;
+      position: relative;
+    }
+    .pitch-line {
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+    .player-token {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      z-index: 20;
+    }
+    .shirt-white {
+      color: #fff;
+      -webkit-text-stroke: 1px #111827;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.65));
+    }
+    .shirt-black {
+      color: #111827;
+      -webkit-text-stroke: 1px #f8fafc;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.65));
+    }
+    .name-white {
+      color: #fff;
+    }
+    .name-black {
+      color: #000;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1f2937;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between select-none">
+
+  <!-- Header -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
+      
+      <!-- Logo / Titulo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold border border-emerald-500/30">
+          <i class="fa-solid fa-futbol"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg md:text-xl tracking-tight text-white">Organizador <span class="text-emerald-400">9 vs 9</span></h1>
+          <p class="text-xs text-slate-400">Blancos vs Negros • Formación 3-4-1</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 flex-wrap justify-center">
+        <button onclick="resetTo341Formation()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition" title="Reorganizar 3-4-1">
+          <i class="fa-solid fa-arrows-to-dot text-blue-400"></i>
+          <span>Formación 3-4-1</span>
+        </button>
+        <button onclick="shuffleTeams()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition" title="Sortear Jugadores">
+          <i class="fa-solid fa-shuffle text-emerald-400"></i>
+          <span>Sortear</span>
+        </button>
+        <button onclick="saveLineup()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition" title="Guardar alineación como predeterminada">
+          <i class="fa-solid fa-floppy-disk text-amber-400"></i>
+          <span>Guardar</span>
+        </button>
+        <button onclick="copyLineups()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-lg shadow-emerald-600/20" title="Copiar para WhatsApp">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Copiar</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Team White Column (Left) -->
+    <section class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+      <div>
+        <!-- Team Header -->
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-slate-100 shadow"></span>
+            <h2 class="font-bold text-white text-base">Equipo Blanco</h2>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 font-semibold text-slate-300" id="count-white">9/9</span>
+        </div>
+
+        <!-- Editable Players List -->
+        <div id="list-white" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800/60 text-center">
+        <p class="text-[11px] text-slate-500">Haz clic en el nombre para editar</p>
+      </div>
+    </section>
+
+    <!-- Tactical Pitch View (Center) -->
+    <section class="lg:col-span-6 flex flex-col items-center">
+      <div id="tactical-pitch" class="w-full h-[540px] sm:h-[600px] pitch rounded-2xl border-2 border-slate-700/80 relative overflow-hidden shadow-2xl">
+        
+        <!-- Pitch Markings (Lines) -->
+        <div class="absolute inset-0 pointer-events-none flex flex-col justify-between p-3">
+          <!-- Goal Top -->
+          <div class="w-1/3 h-14 border-b-2 border-x-2 pitch-line mx-auto rounded-b-lg"></div>
+          <!-- Midfield Line & Circle -->
+          <div class="w-full border-t-2 pitch-line my-auto relative flex items-center justify-center">
+            <div class="w-28 h-28 border-2 pitch-line rounded-full absolute -top-14"></div>
+            <div class="w-2.5 h-2.5 bg-white/70 rounded-full absolute"></div>
+          </div>
+          <!-- Goal Bottom -->
+          <div class="w-1/3 h-14 border-t-2 border-x-2 pitch-line mx-auto rounded-t-lg"></div>
+        </div>
+
+        <!-- Dynamic Movable Player Tokens Render Area -->
+        <div id="pitch-tokens-container" class="absolute inset-0 z-10">
+          <!-- Movable Tokens Render Here -->
+        </div>
+
+      </div>
+      <p class="text-xs text-slate-400 mt-2 flex items-center gap-1.5">
+        <i class="fa-solid fa-shirt text-emerald-400"></i>
+        <span>Formación fija: portero, 3 defensas, 4 medios y delantero</span>
+      </p>
+    </section>
+
+    <!-- Team Black Column (Right) -->
+    <section class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+      <div>
+        <!-- Team Header -->
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-slate-950 border border-slate-700 shadow"></span>
+            <h2 class="font-bold text-white text-base">Equipo Negro</h2>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 font-semibold text-slate-300" id="count-black">9/9</span>
+        </div>
+
+        <!-- Editable Players List -->
+        <div id="list-black" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800/60 text-center">
+        <p class="text-[11px] text-slate-500">Cambia de equipo con los botones</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900/50 border-t border-slate-800 py-3 text-center text-xs text-slate-500">
+    Organizador de Partidos 9vs9 • Formación 3-4-1
+  </footer>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-emerald-500 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-all duration-300 transform translate-y-2 flex items-center gap-2 z-50">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-msg">Notificación</span>
+  </div>
+
+  <script>
+    // Fixed 3-4-1 layout coordinates: goalkeeper, 3 defenders, 4 midfielders, 1 forward.
+    const defaultWhiteCoords = [
+      { x: 50, y: 8 },
+      { x: 15, y: 20 }, { x: 50, y: 20 }, { x: 85, y: 20 },
+      { x: 15, y: 32 }, { x: 35, y: 32 }, { x: 65, y: 32 }, { x: 85, y: 32 },
+      { x: 50, y: 44 }
+    ];
+
+    const defaultBlackCoords = [
+      { x: 50, y: 92 },
+      { x: 15, y: 80 }, { x: 50, y: 80 }, { x: 85, y: 80 },
+      { x: 15, y: 68 }, { x: 35, y: 68 }, { x: 65, y: 68 }, { x: 85, y: 68 },
+      { x: 50, y: 56 }
+    ];
+
+    // Alineación por defecto (se usa si no hay ninguna guardada en el navegador)
+    const defaultPlayers = {
+      white: [
+        { id: 'w1', name: 'Andoni', x: 50, y: 8 },
+        { id: 'w2', name: 'Paolo', x: 15, y: 20 },
+        { id: 'w3', name: 'Cocho', x: 50, y: 20 },
+        { id: 'w4', name: 'Vigue', x: 85, y: 20 },
+        { id: 'w5', name: 'Alain', x: 15, y: 32 },
+        { id: 'w6', name: 'Lobete', x: 35, y: 32 },
+        { id: 'w7', name: 'Zuru', x: 65, y: 32 },
+        { id: 'w8', name: 'Toki', x: 85, y: 32 },
+        { id: 'w9', name: 'Unai', x: 50, y: 44 }
+      ],
+      black: [
+        { id: 'b1', name: 'Godoy', x: 50, y: 92 },
+        { id: 'b2', name: 'Tali', x: 15, y: 80 },
+        { id: 'b3', name: 'Rober', x: 50, y: 80 },
+        { id: 'b4', name: 'Carri', x: 85, y: 80 },
+        { id: 'b5', name: 'DLB', x: 15, y: 68 },
+        { id: 'b6', name: 'Pablo', x: 35, y: 68 },
+        { id: 'b7', name: 'Gorka', x: 65, y: 68 },
+        { id: 'b8', name: 'Miguel', x: 85, y: 68 },
+        { id: 'b9', name: 'Eneko', x: 50, y: 56 }
+      ]
+    };
+
+    let players = JSON.parse(JSON.stringify(defaultPlayers));
+
+    // Alineación guardada
+    const STORAGE_KEY = 'alineador9v9_lineup_v1';
+
+    function loadSavedLineup() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        const valid = t => Array.isArray(data[t]) && data[t].length <= 9 &&
+          data[t].every(p => p && typeof p.name === 'string' && typeof p.x === 'number' && typeof p.y === 'number');
+        if (valid('white') && valid('black')) {
+          players = { white: data.white, black: data.black };
+        }
+      } catch (e) { /* si falla, se queda la alineación por defecto */ }
+    }
+
+    function saveLineup() {
+      try {
+        const clean = t => players[t].map(({ id, name, x, y }) => ({ id, name, x, y }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ white: clean('white'), black: clean('black') }));
+        showToast('Alineación guardada');
+      } catch (e) {
+        showToast('No se pudo guardar en este navegador');
+      }
+    }
+
+    // Initialize application
+    window.onload = function() {
+      loadSavedLineup();
+      renderAll();
+    };
+
+    // Render Lists and Pitch Tokens
+    function renderAll() {
+      renderTeamList('white');
+      renderTeamList('black');
+      renderPitch();
+      updateCounts();
+    }
+
+    // Render Side List Inputs
+    function renderTeamList(team) {
+      const container = document.getElementById(`list-${team}`);
+      container.innerHTML = '';
+
+      players[team].forEach((player, index) => {
+        const item = document.createElement('div');
+        item.className = `flex items-center gap-2 p-1.5 rounded-xl border bg-slate-950/60 border-slate-800 hover:border-slate-700 transition group`;
+
+        const badgeBg = team === 'white' 
+          ? 'bg-slate-100 text-slate-900 font-extrabold' 
+          : 'bg-slate-800 text-emerald-400 font-extrabold border border-slate-700';
+
+        item.innerHTML = `
+          <span class="w-6 h-6 rounded-lg ${badgeBg} text-xs flex items-center justify-center shrink-0">
+            ${index + 1}
+          </span>
+          <input 
+            type="text" 
+            value="${escapeHtml(player.name)}" 
+            onchange="updatePlayerName('${team}', ${index}, this.value)"
+            class="bg-transparent text-sm font-medium text-slate-200 focus:text-white focus:outline-none focus:bg-slate-900 px-2 py-1 rounded w-full border border-transparent focus:border-slate-700 transition"
+            placeholder="Nombre..."
+          />
+          <button 
+            onclick="switchTeam('${team}', ${index})" 
+            title="Cambiar de equipo"
+            class="text-xs text-slate-500 hover:text-emerald-400 p-1.5 rounded-lg hover:bg-slate-800 transition shrink-0"
+          >
+            <i class="fa-solid fa-right-left"></i>
+          </button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // Render pitch tokens in their fixed formation positions.
+    function renderPitch() {
+      const pitchTokensContainer = document.getElementById('pitch-tokens-container');
+      pitchTokensContainer.innerHTML = '';
+
+      // Render Team White
+      players.white.forEach((player) => {
+        const token = createToken(player, 'white');
+        pitchTokensContainer.appendChild(token);
+      });
+
+      // Render Team Black
+      players.black.forEach((player) => {
+        const token = createToken(player, 'black');
+        pitchTokensContainer.appendChild(token);
+      });
+    }
+
+    function createToken(player, team) {
+      const token = document.createElement('div');
+      token.className = `player-token group`;
+      token.style.left = `${player.x}%`;
+      token.style.top = `${player.y}%`;
+
+      const isWhite = team === 'white';
+      token.innerHTML = `
+        <div class="flex flex-col items-center justify-center gap-1">
+          <i class="fa-solid fa-shirt ${isWhite ? 'shirt-white' : 'shirt-black'} text-3xl sm:text-4xl" aria-hidden="true"></i>
+          <span class="text-[10px] sm:text-xs font-extrabold ${isWhite ? 'name-white' : 'name-black'} truncate max-w-[85px] sm:max-w-[105px] text-center pointer-events-none">
+            ${escapeHtml(player.name)}
+          </span>
+        </div>
+      `;
+
+      return token;
+    }
+
+    // Reset team locations back to the fixed 3-4-1 formation.
+    function resetTo341Formation() {
+      players.white.forEach((p, idx) => {
+        const coords = defaultWhiteCoords[idx] || { x: 50, y: 44 };
+        p.x = coords.x;
+        p.y = coords.y;
+      });
+
+      players.black.forEach((p, idx) => {
+        const coords = defaultBlackCoords[idx] || { x: 50, y: 56 };
+        p.x = coords.x;
+        p.y = coords.y;
+      });
+
+      renderPitch();
+      showToast('Formación 3-4-1 restablecida');
+    }
+
+    // Update player name from inputs
+    function updatePlayerName(team, index, newName) {
+      players[team][index].name = newName.trim() || `Jugador ${index + 1}`;
+      renderPitch();
+    }
+
+    // Switch team via click button
+    function switchTeam(fromTeam, index) {
+      const toTeam = fromTeam === 'white' ? 'black' : 'white';
+      if (players[toTeam].length >= 9) {
+        showToast('El equipo ya tiene 9 jugadores');
+        return;
+      }
+      const [movedPlayer] = players[fromTeam].splice(index, 1);
+      players[toTeam].push(movedPlayer);
+      resetTo341Formation();
+      renderAll();
+      showToast(`Movido a Equipo ${toTeam === 'white' ? 'Blanco' : 'Negro'}`);
+    }
+
+    // Randomize Teams (Shuffle)
+    function shuffleTeams() {
+      const shuffleGroup = (group) => {
+        for (let i = group.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [group[i], group[j]] = [group[j], group[i]];
+        }
+        return group;
+      };
+
+      const goalkeepers = shuffleGroup([players.white[0], players.black[0]]);
+      const defenders = shuffleGroup([...players.white.slice(1, 4), ...players.black.slice(1, 4)]);
+      const midfielders = shuffleGroup([...players.white.slice(4, 8), ...players.black.slice(4, 8)]);
+      const forwards = shuffleGroup([players.white[8], players.black[8]]);
+
+      players.white = [
+        goalkeepers[0],
+        ...defenders.slice(0, 3),
+        ...midfielders.slice(0, 4),
+        forwards[0]
+      ];
+      players.black = [
+        goalkeepers[1],
+        ...defenders.slice(3, 6),
+        ...midfielders.slice(4, 8),
+        forwards[1]
+      ];
+
+      // Re-apply each player's formation position after shuffling within roles.
+      resetTo341Formation();
+      renderAll();
+      showToast('Equipos sorteados por posición');
+    }
+
+    // Update player counters
+    function updateCounts() {
+      document.getElementById('count-white').innerText = `${players.white.length} jug.`;
+      document.getElementById('count-black').innerText = `${players.black.length} jug.`;
+    }
+
+    // Copy Lineups to Clipboard for WhatsApp
+    function copyLineups() {
+      let text = `*ALINEACIÓN 9vs9 (3-4-1)*\n\n`;
+      
+      text += `⚪ *EQUIPO BLANCO* (${players.white.length})\n`;
+      players.white.forEach((p, i) => {
+        text += `${i + 1}. ${p.name}\n`;
+      });
+
+      text += `\n⚫ *EQUIPO NEGRO* (${players.black.length})\n`;
+      players.black.forEach((p, i) => {
+        text += `${i + 1}. ${p.name}\n`;
+      });
+
+      // Clipboard Copy Fallback
+      const dummy = document.createElement('textarea');
+      document.body.appendChild(dummy);
+      dummy.value = text;
+      dummy.select();
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+
+      showToast('Alineación copiada al portapapeles');
+    }
+
+    // Helper: Toast Notifications
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.innerText = message;
+      
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+      }, 2500);
+    }
+
+    // Helper: HTML Escaping
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, function(m) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        }[m];
+      });
+    }
+  </script>
+</body>
+</html>
